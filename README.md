@@ -17,8 +17,8 @@ Connects Claude Desktop, Codex, Cursor, and Antigravity to your FacelessBrain ac
 ## Environment variables
 
 - `FACELESS_API_KEY_FILE` (recommended): absolute path to a file that holds only your FacelessBrain API key (from **Dashboard → Settings → Connected AI Apps**). The file must not be readable by other users and may not be a symlink.
-- `FACELESS_API_KEY`: the key itself, if you do not use a key file. One of the two is required.
-- `FACELESS_MCP_URL`: FacelessBrain server origin (defaults to `https://facelessbrain.com`). Must be `https://` (plain `http://` only for localhost development).
+- `FACELESS_API_KEY`: the key itself, if you do not use a key file. One of the two is required; when both are set, the key file is used.
+- `FACELESS_MCP_URL`: FacelessBrain server origin (defaults to `https://facelessbrain.com`). Must be `https://` (plain `http://` only for localhost development) and the exact server address: the bridge never follows a redirect, so your key, upload tickets and files cannot be sent on to another server.
 - `FACELESS_MCP_ALLOWED_DIRS` (optional): folders the bridge may read local media from, separated by `:` (macOS/Linux) or `;` (Windows). Default: `~/Desktop`, `~/Pictures`, `~/Movies`, `~/Videos`, `~/Music`. `~/Downloads` is deliberately not in the default (any web page can drop files there); add it here if you want it.
 
 ## What the bridge will read
@@ -30,11 +30,14 @@ Only image, video and audio files (by extension) inside the allowed folders. Hid
 macOS / Linux (zsh or bash). The key is not shown, not saved in shell history, and never typed into a command:
 
 ```sh
-printf 'FacelessBrain API key: '; read -rs FACELESS_API_KEY; echo; export FACELESS_API_KEY
+printf 'FacelessBrain API key: '; read -rs FACELESS_API_KEY; echo
 mkdir -p "$HOME/.config/facelessbrain" && chmod 700 "$HOME/.config/facelessbrain"
 (umask 077 && printf '%s' "$FACELESS_API_KEY" > "$HOME/.config/facelessbrain/key") && chmod 600 "$HOME/.config/facelessbrain/key"
 echo "Key file: $HOME/.config/facelessbrain/key"
+unset FACELESS_API_KEY
 ```
+
+The key is never exported, and the last line removes it from the terminal, so programs you start later from this terminal never see it.
 
 Use the printed path as `FACELESS_API_KEY_FILE` below. Your AI app's config then holds only the path, never the key.
 
@@ -55,7 +58,7 @@ Use the printed path as `FACELESS_API_KEY_FILE` below. Your AI app's config then
 }
 ```
 
-Codex (run in the same terminal as the key-file step):
+Codex:
 
 ```sh
 codex mcp add facelessbrain-files --env FACELESS_API_KEY_FILE="$HOME/.config/facelessbrain/key" --env FACELESS_MCP_URL=https://facelessbrain.com -- npx -y @facelessbrain/mcp@1.0.0

@@ -10,9 +10,10 @@ if (!baseUrl) {
 
 // SA-15: the key can live in a file only you can read (FACELESS_API_KEY_FILE) instead of in
 // the AI app's config file. The file must not be readable by other users.
+// When both are set, the key file wins: it is the safer, documented place for the key.
 let apiKey = (process.env.FACELESS_API_KEY || "").trim();
 const keyFile = (process.env.FACELESS_API_KEY_FILE || "").trim();
-if (!apiKey && keyFile) {
+if (keyFile) {
   const loaded = await readApiKeyFile(keyFile);
   if (!loaded.ok) {
     process.stderr.write(`[facelessbrain-mcp] ${loaded.message}\n`);

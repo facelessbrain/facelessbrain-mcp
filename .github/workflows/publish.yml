@@ -50,7 +50,7 @@ jobs:
           registry-url: "https://registry.npmjs.org"
 
       - name: npm new enough for trusted publishing
-        run: npm install -g npm@^11.5.1
+        run: npm install -g npm@11.21.3 # exact pin; trusted publishing needs >= 11.5.1
 
       - name: Version matches everywhere
         env:
