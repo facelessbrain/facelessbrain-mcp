@@ -8,7 +8,10 @@
  * the files in PUBLIC_REPO_FILES and nothing else of FacelessBrain. The guard stops when:
  *   - the folder holds any file outside PUBLIC_REPO_FILES (other code must never reach the public repo);
  *   - the npm package would contain any file other than PACKED_FILES;
- *   - any public file looks like it holds a secret (real API key, private key, token, .env line);
+ *   - any public file looks like it holds a secret (API key, private key, token, JWT, .env line,
+ *     a URL with a password);
+ *   - any public file holds personal or infrastructure data (an email address other than the
+ *     public support address, an IP address other than 127.0.0.1, a real home-folder path);
  *   - any public file points into the private codebase (react-frontend, prisma, "../../" imports);
  *   - the version in package.json and BRIDGE_VERSION in lib/bridge.mjs differ;
  *   - the license is not MIT.
@@ -41,6 +44,20 @@ const SECRET_PATTERNS = [
   ["GitHub token", /gh[pousr]_[A-Za-z0-9]{30,}/],
   ["AWS access key", /AKIA[0-9A-Z]{16}/],
   ["environment assignment of a secret", /^\s*[A-Z0-9_]*(SECRET|PASSWORD|TOKEN|PRIVATE_KEY)[A-Z0-9_]*\s*=\s*\S{8,}/m],
+  ["payment or AI provider key", /\b[rsp]k_(live|test)_[A-Za-z0-9]{10,}|\bsk-(ant-)?[A-Za-z0-9_-]{20,}/],
+  ["Slack token", /xox[abpr]-[A-Za-z0-9-]{10,}/],
+  ["Google API key", /AIza[0-9A-Za-z_-]{35}/],
+  ["JSON Web Token", /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/],
+  ["URL with a user name and password", /[a-z][a-z0-9+.-]*:\/\/[^\s/:@'"`]+:[^\s/@'"`]+@/i],
+];
+// Personal or infrastructure data. Applied to every public file, this one included.
+const PERSONAL_DATA_PATTERNS = [
+  [
+    "email address (only the public support address is allowed)",
+    /[A-Za-z0-9._%+-]+@(?!facelessbrain\.com\b)(?!users\.noreply\.github\.com\b)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/,
+  ],
+  ["IP address (only 127.0.0.1 is allowed)", /\b(?!127\.0\.0\.1\b)(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}\b/],
+  ["real home-folder path (use /Users/you)", /(\/Users\/|\/home\/|[A-Za-z]:\\Users\\)(?!you\b)[A-Za-z0-9._-]+/],
 ];
 const PRIVATE_CODE_PATTERNS = [
   ["reference to the private web app", /react-frontend/],
@@ -89,6 +106,9 @@ for (const f of [...new Set([...repoFiles, ...files])]) {
   }
   for (const [label, re] of SECRET_PATTERNS) {
     if (re.test(text)) problems.push(`${f}: looks like it contains a ${label}`);
+  }
+  for (const [label, re] of PERSONAL_DATA_PATTERNS) {
+    if (re.test(text)) problems.push(`${f}: contains an ${label}`.replace("an real", "a real"));
   }
   if (f === self) continue; // this file names the patterns it searches for
   for (const [label, re] of PRIVATE_CODE_PATTERNS) {
