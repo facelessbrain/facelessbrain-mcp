@@ -4,7 +4,7 @@
  * repository's publish workflow, and by hand:
  *   node scripts/verify-pack.mjs
  *
- * This folder IS the public repository (github.com/worklooperinc/facelessbrain-mcp): it may hold only
+ * This folder IS the public repository (github.com/facelessbrain/facelessbrain-mcp): it may hold only
  * the files in PUBLIC_REPO_FILES and nothing else of FacelessBrain. The guard stops when:
  *   - the folder holds any file outside PUBLIC_REPO_FILES (other code must never reach the public repo);
  *   - the npm package would contain any file other than PACKED_FILES;

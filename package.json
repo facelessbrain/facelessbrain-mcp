@@ -30,10 +30,10 @@
   "homepage": "https://facelessbrain.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/worklooperinc/facelessbrain-mcp.git"
+    "url": "git+https://github.com/facelessbrain/facelessbrain-mcp.git"
   },
   "bugs": {
-    "url": "https://github.com/worklooperinc/facelessbrain-mcp/issues"
+    "url": "https://github.com/facelessbrain/facelessbrain-mcp/issues"
   },
   "engines": {
     "node": ">=22.0.0"
