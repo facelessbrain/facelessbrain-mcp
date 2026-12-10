@@ -9,11 +9,15 @@
 # - It stops unless: the requested version equals package.json and BRIDGE_VERSION;
 #   verify-pack passes; and "private" is removed.
 #
-# One-time owner setup (npmjs.com → @facelessbrain/mcp → Settings):
-#   Trusted Publisher = GitHub Actions, this repository, workflow "publish.yml",
-#   environment "npm-publish"; then Publishing access = "Require two-factor authentication
-#   and disallow tokens". npm offers these settings only once the package exists, so the
-#   very first version is one manual `npm publish` with 2FA.
+# - Staged publishing: this workflow can only STAGE a version (`npm stage publish`). Nothing is
+#   public until a maintainer approves it on npm with 2FA (`npm stage list`, then
+#   `npm stage approve <id>`, or the package page). A stolen GitHub session alone cannot release.
+#
+# npm settings (npmjs.com → @facelessbrain/mcp → Settings), set 2026-12-10:
+#   Trusted Publisher = GitHub Actions, this repository, workflow "publish.yml", environment
+#   "npm-publish", allowed actions = stage publish only ("Allow npm publish" and "Allow npm
+#   dist-tag" unticked); Publishing access = "Require two-factor authentication and disallow
+#   bypass 2fa tokens". The very first version (1.0.0) was one manual `npm publish` with 2FA.
 name: publish
 
 on:
@@ -88,5 +92,5 @@ jobs:
       - name: Repository contents, package contents and secret scan
         run: node scripts/verify-pack.mjs
 
-      - name: Publish with provenance (OIDC, no token)
-        run: npm publish --provenance --access public
+      - name: Stage with provenance (OIDC, no token); a maintainer approves it on npm with 2FA
+        run: npm stage publish --provenance --access public
