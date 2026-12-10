@@ -9,7 +9,7 @@ Connects Claude Desktop, Codex, Cursor, and Antigravity to your FacelessBrain ac
 ## Safety
 
 - The only official package is **`@facelessbrain/mcp`** (with the `@`). Never install a similarly named package.
-- Always run a **fixed version**, for example `@facelessbrain/mcp@1.0.0`, so a new version never runs on your computer without you choosing it.
+- Always run a **fixed version**, for example `@facelessbrain/mcp@1.0.1`, so a new version never runs on your computer without you choosing it.
 - Keep your API key out of the AI app's config file: save it in a file only you can read and point `FACELESS_API_KEY_FILE` at it (`chmod 600` on macOS/Linux; the bridge refuses a file other users can read). Give the key low limits in **Settings → Connected AI Apps**, set an expiry, and revoke it there at once if your computer may be compromised.
 - Old versions keep working. If a version ever has to be stopped, its tool calls answer with one plain "please update" message naming the version to use.
 - The bridge talks only to `https://` (plain `http://` only to localhost for development).
@@ -48,7 +48,7 @@ Use the printed path as `FACELESS_API_KEY_FILE` below. Your AI app's config then
   "mcpServers": {
     "facelessbrain": {
       "command": "npx",
-      "args": ["-y", "@facelessbrain/mcp@1.0.0"],
+      "args": ["-y", "@facelessbrain/mcp@1.0.1"],
       "env": {
         "FACELESS_API_KEY_FILE": "/Users/you/.config/facelessbrain/key",
         "FACELESS_MCP_URL": "https://facelessbrain.com"
@@ -63,7 +63,7 @@ To also upload from your Desktop (or any other folder), add one more line to `en
 Codex:
 
 ```sh
-codex mcp add facelessbrain-files --env FACELESS_API_KEY_FILE="$HOME/.config/facelessbrain/key" --env FACELESS_MCP_URL=https://facelessbrain.com -- npx -y @facelessbrain/mcp@1.0.0
+codex mcp add facelessbrain-files --env FACELESS_API_KEY_FILE="$HOME/.config/facelessbrain/key" --env FACELESS_MCP_URL=https://facelessbrain.com -- npx -y @facelessbrain/mcp@1.0.1
 ```
 
 ## Source and releases
