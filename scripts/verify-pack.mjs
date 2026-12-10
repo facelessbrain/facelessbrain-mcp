@@ -120,6 +120,12 @@ const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const bridge = readFileSync(join(root, "lib/bridge.mjs"), "utf8");
 const m = bridge.match(/export const BRIDGE_VERSION = "([^"]+)"/);
 if (!m || m[1] !== pkg.version) problems.push("BRIDGE_VERSION in lib/bridge.mjs does not match package.json version");
+// npm silently drops a bin entry it cannot use (it did once for "./bin/cli.mjs"): without it `npx` has nothing to run.
+const bins = pkg.bin && typeof pkg.bin === "object" ? Object.entries(pkg.bin) : [];
+if (bins.length !== 1 || bins[0][0] !== "facelessbrain-mcp" || bins[0][1] !== "bin/cli.mjs") {
+  problems.push('package.json "bin" must be exactly { "facelessbrain-mcp": "bin/cli.mjs" } (no leading "./")');
+}
+if (pkg.private === true && process.env.npm_command === "publish") problems.push('package.json is still "private": true');
 if (pkg.license !== "MIT") problems.push('package.json "license" must be "MIT"');
 if (!/^MIT License\n/.test(readFileSync(join(root, "LICENSE"), "utf8"))) problems.push("LICENSE is not the MIT license");
 

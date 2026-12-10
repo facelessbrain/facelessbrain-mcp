@@ -12,7 +12,7 @@
   ],
   "type": "module",
   "bin": {
-    "facelessbrain-mcp": "./bin/cli.mjs"
+    "facelessbrain-mcp": "bin/cli.mjs"
   },
   "exports": {
     ".": "./lib/bridge.mjs"
@@ -41,6 +41,5 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT",
-  "private": true
+  "license": "MIT"
 }
